@@ -1,0 +1,36 @@
+SOP SOURCING & RISET BEASISWA - YAYASAN BEASISWA CENDEKIA
+Nomor Dokumen: SOP-SRC-002
+Revisi: 2
+
+1. TUJUAN
+Mengatur proses pencarian dan pendataan program beasiswa baru dari mitra
+yayasan maupun sumber terbuka.
+
+2. FREKUENSI PEMANTAUAN
+2.1. Situs mitra tier-1 (mis. Chevening, DAAD, Fulbright, LPDP): dipantau
+     mingguan.
+2.2. Situs mitra tier-2 (universitas individual, CSR korporat): dipantau
+     dua mingguan.
+2.3. Sumber terbuka (agregator beasiswa, media sosial resmi pemberi
+     beasiswa): dipantau otomatis oleh sistem, tanpa batas frekuensi.
+
+3. KRITERIA BEASISWA YANG DIDATA
+3.1. Wajib: nama beasiswa, penyelenggara, negara tujuan, jenjang pendidikan,
+     deadline pendaftaran, cakupan pendanaan.
+3.2. Direkomendasikan: persyaratan dokumen, link sumber resmi.
+3.3. Beasiswa dengan deadline yang sudah lewat TIDAK didata sebagai entri
+     aktif, tapi diarsipkan untuk referensi historis.
+
+4. VALIDASI SUMBER
+4.1. Prioritaskan situs resmi penyelenggara beasiswa (bukan situs agregator
+     pihak ketiga) sebagai sumber utama data deadline dan syarat.
+4.2. Kalau ditemukan perbedaan info antara sumber, sumber resmi
+     penyelenggara yang jadi acuan final.
+
+5. STANDAR MINIMUM HASIL PENCARIAN
+5.1. Setiap sesi pencarian untuk kombinasi bidang studi + jenjang tertentu
+     ditargetkan menghasilkan minimal 10 opsi beasiswa relevan.
+5.2. Kalau target 10 tidak tercapai untuk kriteria spesifik, staf/sistem
+     WAJIB memperluas kriteria pencarian (negara lain, bidang terkait) dan
+     menyampaikan ke mahasiswa binaan bahwa opsi yang ditampilkan adalah
+     alternatif, bukan hasil yang 100% sesuai permintaan awal.

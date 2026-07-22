@@ -1,0 +1,35 @@
+SOP LEGAL & DOKUMEN - YAYASAN BEASISWA CENDEKIA
+Nomor Dokumen: SOP-DOC-003
+Revisi: 1
+
+1. TUJUAN
+Mengatur standar penyiapan template dokumen administrasi pendaftaran
+beasiswa untuk mahasiswa binaan.
+
+2. PRINSIP UTAMA
+2.1. Yayasan HANYA menyediakan KERANGKA/TEMPLATE dokumen (struktur, urutan
+     bagian, instruksi tiap bagian) -- yayasan TIDAK menuliskan isi/konten
+     personal atas nama mahasiswa binaan.
+2.2. Alasan: motivation letter dan CV yang otentik harus mencerminkan suara
+     dan pengalaman mahasiswa itu sendiri, bukan hasil tulisan pihak lain,
+     baik staf yayasan maupun sistem otomatis.
+
+3. JENIS DOKUMEN WAJIB PER KATEGORI BEASISWA
+3.1. Beasiswa coursework (S1/S2 non-riset): CV, motivation letter, study
+     plan singkat (1-2 halaman), checklist dokumen pendukung.
+3.2. Beasiswa research (S2 riset/S3): CV akademik, motivation letter,
+     research proposal (lebih detail dari study plan biasa), checklist
+     dokumen pendukung termasuk publikasi bila ada.
+
+4. FORMAT
+4.1. Semua dokumen disiapkan dalam format .docx agar mudah diedit
+     mahasiswa binaan.
+4.2. Setiap bagian dalam template harus disertai instruksi singkat (bukan
+     contoh kalimat jadi) agar mahasiswa menulis dengan kata-katanya sendiri.
+
+5. PENYEBAB UMUM PENOLAKAN ADMINISTRATIF (untuk dihindari)
+5.1. Format CV tidak sesuai standar negara tujuan (mis. CV Amerika vs Eropa
+     beda konvensi).
+5.2. Motivation letter melebihi batas kata yang ditentukan pemberi beasiswa.
+5.3. Checklist dokumen tidak lengkap saat submission (dokumen submit
+     terpisah-pisah, ada yang lupa).
