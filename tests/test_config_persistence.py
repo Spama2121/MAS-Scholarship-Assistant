@@ -1,18 +1,8 @@
-"""
-tests/test_config_persistence.py
-Unit test khusus untuk fitur AUTO-SAVE kredensial (config.py).
-Memvalidasi bahwa API key yang diisi lewat set_*() benar-benar tertulis
-ke file .env di disk dan tetap ada setelah "restart" (proses Python baru),
-bukan cuma tersimpan sementara di memori.
-
-Jalankan:
-    pytest tests/test_config_persistence.py -v
-"""
 import sys
 import os
 import subprocess
-import tempfile
 import shutil
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -68,12 +58,25 @@ def test_key_survives_fresh_python_process():
     config.set_groq_api_key("gsk_persisted_across_restart")
 
     project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    result = subprocess.run(
-        [sys.executable, "-c", "import config; print(config.GROQ_API_KEY)"],
-        cwd=project_root, capture_output=True, text=True, timeout=15,
+
+    stdout_value = None
+    for attempt in range(5):
+        result = subprocess.run(
+            [sys.executable, "-c", "import config; print(config.GROQ_API_KEY)"],
+            cwd=project_root, capture_output=True, text=True, timeout=15,
+        )
+        assert result.returncode == 0, result.stderr
+        stdout_value = result.stdout.strip()
+        if stdout_value == "gsk_persisted_across_restart":
+            return  # sukses
+        time.sleep(0.3)  # toleransi latency tulis-baca filesystem (mis. Windows+OneDrive)
+
+    assert stdout_value == "gsk_persisted_across_restart", (
+        f"Setelah {5} percobaan dengan jeda, subprocess masih baca nilai lama "
+        f"('{stdout_value}') -- kemungkinan filesystem lokal lambat sinkron "
+        f"tulis-baca antar proses (umum terjadi di folder OneDrive/antivirus "
+        f"real-time scan di Windows)."
     )
-    assert result.returncode == 0, result.stderr
-    assert result.stdout.strip() == "gsk_persisted_across_restart"
 
 
 def test_clear_all_credentials_removes_from_disk():
@@ -88,11 +91,22 @@ def test_clear_all_credentials_removes_from_disk():
 
     # pastikan juga hilang dari disk, bukan cuma dari memori proses ini
     project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    result = subprocess.run(
-        [sys.executable, "-c", "import config; print(config.has_groq_key())"],
-        cwd=project_root, capture_output=True, text=True, timeout=15,
+
+    stdout_value = None
+    for attempt in range(5):
+        result = subprocess.run(
+            [sys.executable, "-c", "import config; print(config.has_groq_key())"],
+            cwd=project_root, capture_output=True, text=True, timeout=15,
+        )
+        stdout_value = result.stdout.strip()
+        if stdout_value == "False":
+            return  # sukses
+        time.sleep(0.3)
+
+    assert stdout_value == "False", (
+        f"Setelah 5 percobaan dengan jeda, subprocess masih baca '{stdout_value}' "
+        f"-- kemungkinan filesystem lokal lambat sinkron tulis-baca antar proses."
     )
-    assert result.stdout.strip() == "False"
 
 
 def test_set_smtp_credentials_requires_both_fields():

@@ -22,6 +22,7 @@ ter-commit ke git secara tidak sengaja. Jangan bagikan file .env ke orang
 lain atau upload ke repository publik.
 """
 import os
+import time
 from dotenv import load_dotenv, set_key
 
 # Path .env selalu relatif terhadap folder proyek ini (bukan cwd saat
@@ -29,14 +30,26 @@ from dotenv import load_dotenv, set_key
 _PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
 ENV_PATH = os.path.join(_PROJECT_ROOT, ".env")
 
-load_dotenv(ENV_PATH)
+load_dotenv(ENV_PATH, override=True)
 
 
 def _persist(key_name: str, value: str):
-    """Tulis satu key ke file .env di disk (membuat file kalau belum ada)."""
+    """Tulis satu key ke file .env di disk (membuat file kalau belum ada).
+
+    set_key() menulis lewat file sementara lalu os.replace() -- di Windows,
+    rename ini kadang gagal dengan PermissionError kalau file sedang
+    di-lock sesaat (mis. antivirus real-time scan). Retry singkat supaya
+    write tidak gagal karena race sesaat ini."""
     if not os.path.exists(ENV_PATH):
         open(ENV_PATH, "a", encoding="utf-8").close()
-    set_key(ENV_PATH, key_name, value, quote_mode="never")
+    for attempt in range(5):
+        try:
+            set_key(ENV_PATH, key_name, value, quote_mode="never")
+            return
+        except PermissionError:
+            if attempt == 4:
+                raise
+            time.sleep(0.1)
 
 
 # --- Groq (LLM gratis) ---

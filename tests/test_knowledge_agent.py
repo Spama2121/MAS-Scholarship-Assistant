@@ -1,11 +1,3 @@
-"""
-tests/test_knowledge_agent.py
-Unit test untuk KnowledgeAgent (RAG). Memvalidasi LOGIC retrieval+generation
-memakai mock -- TIDAK memanggil model embedding/Chroma/Groq sungguhan
-(model embedding harus di-download dari HuggingFace, tidak bisa diuji di
-sandbox dengan akses jaringan terbatas; harus diuji dengan API key +
-vector_store hasil Colab yang asli).
-"""
 import sys
 import os
 from unittest.mock import MagicMock, patch
@@ -21,15 +13,23 @@ def setup_function(_):
 
 
 def test_retrieve_fails_clearly_when_vector_store_missing():
+    """Deterministik terlepas dari kondisi filesystem mesin yang menjalankan --
+    kalau vector_store/ KEBETULAN sudah ada di komputer (mis. sudah pernah
+    di-build dari Colab), test ini tetap harus menguji skenario 'belum ada'
+    dengan patch os.path.isdir, bukan bergantung pada folder itu betulan tidak
+    ada."""
+    from unittest.mock import patch
+
     agent = KnowledgeAgent.__new__(KnowledgeAgent)
     agent._collection = None
     agent._embedder = None
 
-    try:
-        agent.retrieve("berapa IPK minimum?")
-        assert False, "harus raise RuntimeError"
-    except RuntimeError as e:
-        assert "vector_store" in str(e) or "01_build_embeddings" in str(e)
+    with patch("agents.knowledge_agent.os.path.isdir", return_value=False):
+        try:
+            agent.retrieve("berapa IPK minimum?")
+            assert False, "harus raise RuntimeError"
+        except RuntimeError as e:
+            assert "vector_store" in str(e) or "01_build_embeddings" in str(e)
 
 
 def test_ask_returns_not_grounded_when_no_chunks_found():

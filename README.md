@@ -26,7 +26,24 @@ LangGraph (open-source), Google Calendar & Gmail juga gratis.
    Accuracy, Effectiveness, Efficiency, Explainability, dan Hallucination
    dari sistem MAS (lihat bagian Evaluasi di bawah).
 
-## Evaluasi Sistem (5 Metrik)
+## Fase 3: Fine-tuning (LoRA)
+
+Target: **konsistensi format JSON EligibilityAgent** — masalah nyata yang
+kita alami sendiri di produksi (LLM kadang bungkus JSON dengan teks
+tambahan). Didesain sebagai demonstrasi akademik yang jujur, bukan
+production feature — model produksi tetap Groq API.
+
+| Langkah | File | Jalan di mana |
+|---|---|---|
+| 1. Generate dataset sintetis (150 contoh, rule-based sesuai SOP Compliance) | `finetuning/generate_dataset.py` | Lokal (`python finetuning/generate_dataset.py`) |
+| 2. LoRA fine-tuning (`Qwen2.5-0.5B-Instruct` + HuggingFace `transformers`/`peft`/`trl`) | `colab_notebooks/02_finetune_lora.ipynb` | **Google Colab** (butuh GPU) |
+| 3. Evaluasi Before/After (JSON valid rate, band accuracy) | `colab_notebooks/03_finetune_evaluation.ipynb` | **Google Colab** |
+
+Dataset generator diuji penuh tanpa API key (`pytest tests/test_generate_dataset.py`)
+— termasuk bukti label ikut aturan SOP (IPK, sertifikat bahasa, S2 vs S3
+lebih ketat).
+
+
 
 Modul `evaluation/` mengukur kualitas output MULTI-AGENT SYSTEM ini secara
 kuantitatif -- beda dari unit test di `tests/` yang menguji logic KODE.
