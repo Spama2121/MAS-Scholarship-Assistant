@@ -59,7 +59,7 @@ if _query_code and st.session_state.google_creds is None:
 # STATE & SETUP
 # ============================================================
 if "orch" not in st.session_state:
-    st.session_state.orch = MASOrchestrator()
+    st.session_state.orch = MASOrchestrator(session_store=st.session_state)
 orch: MASOrchestrator = st.session_state.orch
 
 
@@ -97,7 +97,7 @@ with st.sidebar:
                 config.set_groq_api_key(groq_key_input, groq_model_input)
                 import graph as graph_module
                 graph_module.reset_claude_agents()
-                st.session_state.orch = MASOrchestrator()
+                st.session_state.orch = MASOrchestrator(session_store=st.session_state)
                 st.success("✅ Tersimpan permanen ke .env — tidak perlu diisi ulang lagi.")
                 st.rerun()
 
@@ -113,7 +113,7 @@ with st.sidebar:
                 config.set_tavily_api_key(tavily_key_input)
                 import graph as graph_module
                 graph_module.reset_claude_agents()
-                st.session_state.orch = MASOrchestrator()
+                st.session_state.orch = MASOrchestrator(session_store=st.session_state)
                 st.success("✅ Tersimpan permanen ke .env — tidak perlu diisi ulang lagi.")
                 st.rerun()
 
@@ -221,7 +221,7 @@ with st.sidebar:
             config.clear_all_credentials()
             import graph as graph_module
             graph_module.reset_claude_agents()
-            st.session_state.orch = MASOrchestrator()
+            st.session_state.orch = MASOrchestrator(session_store=st.session_state)
             st.success("Kredensial dihapus dari .env.")
             st.rerun()
 

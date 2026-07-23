@@ -2,9 +2,24 @@
 orchestrator.py
 Lapisan tipis di atas graph.py (LangGraph). Bertanggung jawab atas:
 1. Memanggil graph LangGraph dengan state yang sesuai per aksi.
-2. Menyimpan/memuat hasil dari & ke JSON (data/) -- persistensi lintas sesi.
-3. Menyediakan interface publik yang SAMA seperti versi non-LangGraph
-   sebelumnya, supaya main.py & streamlit_app.py tidak perlu diubah.
+2. Menyimpan/memuat hasil (profil, beasiswa, eligibility, reminder).
+3. Menyediakan interface publik yang SAMA baik dipakai CLI maupun Streamlit.
+
+=== PENTING: dua mode penyimpanan data ===
+- session_store=None (default, dipakai CLI/main.py)
+  -> data disimpan ke file JSON di data/ (persisten lintas proses, TAPI
+     dibagi oleh SIAPAPUN yang menjalankan skrip di komputer yang sama --
+     cocok untuk 1 user di 1 laptop).
+- session_store=st.session_state (dipakai streamlit_app.py, WAJIB untuk
+  deployment publik)
+  -> data disimpan di memori, TERISOLASI PER BROWSER SESSION. Pengunjung A
+     dan B yang buka URL yang sama TIDAK akan saling lihat data satu sama
+     lain, karena masing-masing dapat st.session_state sendiri-sendiri.
+
+Bug yang diperbaiki: sebelumnya SEMUA data (termasuk mode Streamlit) ditulis
+ke file bersama di server -- akibatnya semua pengunjung berbagi 1 "database"
+yang sama (profil user A ketimpa/kebaca oleh user B). Diperbaiki dengan
+memisahkan penyimpanan jadi per-sesi untuk mode web.
 """
 from typing import List, Optional
 
@@ -15,12 +30,13 @@ from models import UserProfile, Scholarship, EligibilityResult
 
 
 class MASOrchestrator:
-    def __init__(self):
+    def __init__(self, session_store: Optional[dict] = None):
         storage.ensure_dirs(config.DATA_DIR, config.OUTPUT_DIR, "credentials")
         # pastikan agent Claude dibuat ulang dengan API key terkini
         # (penting saat key diganti lewat sidebar Streamlit di runtime)
         graph_module.reset_claude_agents()
         self.graph = graph_module.mas_graph
+        self.session_store = session_store  # None = file (CLI), dict-like = per-sesi (web)
 
     def _invoke(self, state: dict) -> dict:
         try:
@@ -31,21 +47,34 @@ class MASOrchestrator:
             raise RuntimeError(result["error"])
         return result
 
+    # ---------- Helper penyimpanan generik (pilih file vs session otomatis) ----------
+    def _get(self, key: str, file_path: str, default):
+        if self.session_store is not None:
+            return self.session_store.get(key, default)
+        return storage.load_json(file_path, default=default)
+
+    def _set(self, key: str, file_path: str, value):
+        if self.session_store is not None:
+            self.session_store[key] = value
+        else:
+            storage.save_json(file_path, value)
+
     # ---------- Profil ----------
     def save_profile(self, profile: UserProfile):
-        storage.save_json(config.PROFILE_FILE, profile.to_dict())
+        self._set("mas_profile", config.PROFILE_FILE, profile.to_dict())
 
     def load_profile(self) -> Optional[UserProfile]:
-        data = storage.load_json(config.PROFILE_FILE, default=None)
+        data = self._get("mas_profile", config.PROFILE_FILE, default=None)
         return UserProfile.from_dict(data) if data else None
 
     # ---------- Scholarships ----------
     def load_scholarships(self) -> List[Scholarship]:
-        data = storage.load_json(config.SCHOLARSHIPS_FILE, default=[])
+        data = self._get("mas_scholarships", config.SCHOLARSHIPS_FILE, default=[])
         return [Scholarship.from_dict(d) for d in data]
 
     def save_scholarships(self, scholarships: List[Scholarship]):
-        storage.save_json(config.SCHOLARSHIPS_FILE, [s.to_dict() for s in scholarships])
+        self._set("mas_scholarships", config.SCHOLARSHIPS_FILE,
+                   [s.to_dict() for s in scholarships])
 
     def run_search(self, field_of_study: str, degree_level: str,
                     preferred_countries: List[str] = None):
@@ -76,11 +105,11 @@ class MASOrchestrator:
             "scholarships": [s.to_dict() for s in scholarships],
         })
         results = [EligibilityResult.from_dict(d) for d in result.get("eligibility_results", [])]
-        storage.save_json(config.ELIGIBILITY_FILE, [r.to_dict() for r in results])
+        self._set("mas_eligibility", config.ELIGIBILITY_FILE, [r.to_dict() for r in results])
         return results
 
     def load_eligibility_results(self) -> List[EligibilityResult]:
-        data = storage.load_json(config.ELIGIBILITY_FILE, default=[])
+        data = self._get("mas_eligibility", config.ELIGIBILITY_FILE, default=[])
         return [EligibilityResult.from_dict(d) for d in data]
 
     # ---------- Documents ----------
@@ -108,14 +137,14 @@ class MASOrchestrator:
         })
         reminder_result = result["reminder_result"]
 
-        reminders = storage.load_json(config.REMINDERS_FILE, default=[])
+        reminders = self._get("mas_reminders", config.REMINDERS_FILE, default=[])
         reminders.append({
             "scholarship_id": scholarship.id,
             "scholarship_name": scholarship.name,
             "deadline": scholarship.deadline,
             "result": reminder_result,
         })
-        storage.save_json(config.REMINDERS_FILE, reminders)
+        self._set("mas_reminders", config.REMINDERS_FILE, reminders)
         return reminder_result
 
     def find_scholarship_by_id(self, scholarship_id: str) -> Optional[Scholarship]:
